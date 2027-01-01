@@ -5,6 +5,8 @@ import vm from 'node:vm';
 const script=readFileSync(new URL('../public/site.js',import.meta.url),'utf8');
 function setup({locale='en',query='',valid=true}={}){
   const fields={};for(const key of ['name','service','language','length','deadline','message'])fields[key]={value:'',addEventListener(){},setCustomValidity(v){this.error=v;}};
+  const switchLink={pathname:locale==='gu'?'/en/contact':'/gu/contact'};
+  fields.service.addEventListener=(event,fn)=>{fields.service[event]=fn;};
   fields.consent={checked:true};
   fields.service.options=[{value:''},{value:'thesis-formatting'},{value:'proofreading'}];
   Object.defineProperty(fields.service,'selectedOptions',{get:()=>[{textContent:fields.service.value==='proofreading'?'Proofreading':'Thesis formatting'}]});
@@ -12,8 +14,8 @@ function setup({locale='en',query='',valid=true}={}){
   const fieldset={disabled:true},handlers={},review={hidden:true,focus(){this.focused=true;},scrollIntoView(){this.scrolled=true;}};
   const nodes={'enquiry-review':review,'enquiry-message':{textContent:''},'enquiry-whatsapp':{href:'',removeAttribute(key){this[key]='';}}};
   nodes['enquiry-form']={dataset:{locale,phone:'918849165907',dateError:'Date must not be in the past'},elements:{namedItem:n=>fields[n]},querySelector:()=>fieldset,addEventListener:(name,fn)=>handlers[name]=fn,reportValidity:()=>valid&&fields.consent.checked&&!fields.deadline.error&&Boolean(fields.service.value)};
-  vm.runInNewContext(script,{document:{getElementById:id=>nodes[id]},window:{location:{search:query},matchMedia:()=>({matches:true})},URLSearchParams,Date,encodeURIComponent});
-  return {fields,fieldset,nodes,handlers,submit(){let prevented=false;handlers.submit({preventDefault(){prevented=true;}});assert.ok(prevented);}};
+  vm.runInNewContext(script,{document:{querySelector:()=>switchLink,getElementById:id=>nodes[id]},window:{addEventListener(){},location:{search:query},matchMedia:()=>({matches:true})},URLSearchParams,Date,encodeURIComponent});
+  return {switchLink,fields,fieldset,nodes,handlers,submit(){let prevented=false;handlers.submit({preventDefault(){prevented=true;}});assert.ok(prevented);}};
 }
 test('no contact form is a safe no-op',()=>{vm.runInNewContext(script,{document:{getElementById:()=>null}});});
 test('form enables only after installing its local handler',()=>{assert.equal(setup().fieldset.disabled,false);});
@@ -62,5 +64,19 @@ for(const locale of ['en','gu']){
     t.fields.service.value='thesis-formatting';
     t.submit();
     assert.match(new URL(link.href).searchParams.get('text'),/Thesis formatting/);
+  });
+}
+for(const locale of ['en','gu']){
+  test(locale+' language switch carries only the current known service',()=>{
+    const target=locale==='gu'?'/en/contact':'/gu/contact';
+    const t=setup({locale,query:'?service=proofreading&name=private'});
+    assert.equal(t.switchLink.href,target+'?service=proofreading');
+    t.fields.service.value='thesis-formatting';
+    t.fields.service.change();
+    assert.equal(t.switchLink.href,target+'?service=thesis-formatting');
+    t.fields.service.value='';
+    t.fields.service.input();
+    assert.equal(t.switchLink.href,target);
+    assert.equal(setup({locale,query:'?service=unknown'}).switchLink.href,target);
   });
 }

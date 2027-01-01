@@ -1,3 +1,4 @@
+import {missingPage} from '../src/missing.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
@@ -29,3 +30,19 @@ test('legacy URLs redirect to English equivalents',async()=>{const redirects=awa
 test('contact is prepare-and-review, not a fake send',()=>{for(const lang of locales){const html=renderSite(lang,'contact');for(const value of ['<fieldset disabled>','<noscript>','id="enquiry-review"','maxlength="1000"','id="consent" required'])assert.ok(html.includes(value));assert.ok(!html.includes('type="file"'));}});
 test('policies are drafts and samples illustrative even when banner is removed',()=>{for(const lang of locales){for(const page of ['privacy','terms'])assert.ok(renderSite(lang,page,{preview:false}).includes(copy[lang].policyDraft));assert.ok(renderSite(lang,'samples').includes(copy[lang].sampleCaption));}});
 test('browser code has no hidden transmission or external font loading',()=>{const js=readFileSync(new URL('../public/site.js',import.meta.url),'utf8');assert.ok(!/\bfetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|document\.cookie|innerHTML\s*=/.test(js));const css=readFileSync(new URL('../public/site.css',import.meta.url),'utf8');assert.ok(!/@import|https?:\/\//.test(css));assert.ok(css.includes('prefers-reduced-motion'));assert.ok(css.includes(':focus-visible'));assert.ok(existsSync(new URL('../public/favicon.svg',import.meta.url)));});
+test('buttons use a font-independent decorative arrow in both locales',()=>{
+  for(const lang of locales){
+    const home=renderSite(lang,'');
+    assert.match(home,/<a class="button"[^>]*>[^<]+<svg aria-hidden="true"[^>]*stroke="currentColor"/);
+    assert.ok(!home.includes('&#8599;'));
+  }
+});
+test('localized 404 pages offer the matching home link and remain noindex',()=>{
+  for(const lang of locales){
+    const html=missingPage(lang);
+    assert.ok(html.includes(`<html lang="${lang}">`));
+    assert.ok(html.includes(lang==='gu'?'પેજ મળ્યું નથી':'Page not found'));
+    assert.ok(html.includes(`class="button" href="/${lang}"`));
+    assert.ok(html.includes('noindex,nofollow'));
+  }
+});

@@ -8,6 +8,17 @@
   deadline.min=today;
   const requested=new URLSearchParams(window.location.search).get('service');
   if([...service.options].some(option=>option.value===requested))service.value=requested;
+  const switchLink=document.querySelector('.language-switch');
+  if(switchLink){
+    const destination=switchLink.pathname;
+    function syncService(){
+      switchLink.href=destination+(service.value?'?service='+encodeURIComponent(service.value):'');
+    }
+    syncService();
+    service.addEventListener('input',syncService);
+    service.addEventListener('change',syncService);
+    window.addEventListener('pageshow',syncService);
+  }
   const language=form.elements.namedItem('language');
   if(form.dataset.locale==='en')language.value='en';
   deadline.addEventListener('input',()=>deadline.setCustomValidity(''));

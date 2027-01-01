@@ -5,7 +5,7 @@ export const paths = [...pages,...services.map(s=>`services/${s.slug}`)];
 export const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const href = (lang,path='') => `/${lang}${path ? `/${path}` : ''}`;
 const e=escapeHTML;
-const arrow='<span aria-hidden="true">&#8599;</span>';
+const arrow='<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 16 4M5 4h11v11"/></svg>';
 const button=(url,label,secondary=false)=>`<a class="button${secondary?' button-secondary':''}" href="${e(url)}">${e(label)}${arrow}</a>`;
 const wa=`https://wa.me/${business.phone.replace('+','')}`;
 export function pageInfo(lang,path='') {
