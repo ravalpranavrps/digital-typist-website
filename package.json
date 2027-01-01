@@ -3,7 +3,9 @@
   "version": "2.0.0-preview.1",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20.9.0" },
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "npm test && next build",
@@ -12,5 +14,9 @@
     "preview:build": "node scripts/build-preview.mjs",
     "preview:serve": "node scripts/preview.mjs"
   },
-  "dependencies": { "next": "16.2.10", "react": "19.2.4", "react-dom": "19.2.4" }
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  }
 }

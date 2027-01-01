@@ -5,14 +5,15 @@ import vm from 'node:vm';
 const script=readFileSync(new URL('../public/site.js',import.meta.url),'utf8');
 function setup({locale='en',query='',valid=true}={}){
   const fields={};for(const key of ['name','service','language','length','deadline','message'])fields[key]={value:'',addEventListener(){},setCustomValidity(v){this.error=v;}};
+  fields.consent={checked:true};
   fields.service.options=[{value:''},{value:'thesis-formatting'},{value:'proofreading'}];
   Object.defineProperty(fields.service,'selectedOptions',{get:()=>[{textContent:fields.service.value==='proofreading'?'Proofreading':'Thesis formatting'}]});
   fields.language.value='gu';Object.defineProperty(fields.language,'selectedOptions',{get:()=>[{textContent:fields.language.value==='en'?'English':'Gujarati'}]});
   const fieldset={disabled:true},handlers={},review={hidden:true,focus(){this.focused=true;},scrollIntoView(){this.scrolled=true;}};
-  const nodes={'enquiry-review':review,'enquiry-message':{textContent:''},'enquiry-whatsapp':{href:''}};
-  nodes['enquiry-form']={dataset:{locale,phone:'918849165907',dateError:'Date must not be in the past'},elements:{namedItem:n=>fields[n]},querySelector:()=>fieldset,addEventListener:(name,fn)=>handlers[name]=fn,reportValidity:()=>valid&&!fields.deadline.error&&Boolean(fields.service.value)};
+  const nodes={'enquiry-review':review,'enquiry-message':{textContent:''},'enquiry-whatsapp':{href:'',removeAttribute(key){this[key]='';}}};
+  nodes['enquiry-form']={dataset:{locale,phone:'918849165907',dateError:'Date must not be in the past'},elements:{namedItem:n=>fields[n]},querySelector:()=>fieldset,addEventListener:(name,fn)=>handlers[name]=fn,reportValidity:()=>valid&&fields.consent.checked&&!fields.deadline.error&&Boolean(fields.service.value)};
   vm.runInNewContext(script,{document:{getElementById:id=>nodes[id]},window:{location:{search:query},matchMedia:()=>({matches:true})},URLSearchParams,Date,encodeURIComponent});
-  return {fields,fieldset,nodes,submit(){let prevented=false;handlers.submit({preventDefault(){prevented=true;}});assert.ok(prevented);}};
+  return {fields,fieldset,nodes,handlers,submit(){let prevented=false;handlers.submit({preventDefault(){prevented=true;}});assert.ok(prevented);}};
 }
 test('no contact form is a safe no-op',()=>{vm.runInNewContext(script,{document:{getElementById:()=>null}});});
 test('form enables only after installing its local handler',()=>{assert.equal(setup().fieldset.disabled,false);});
@@ -21,3 +22,45 @@ test('valid enquiry is textContent plus encoded WhatsApp text',()=>{const t=setu
 test('invalid input cannot create a review or send link',()=>{const t=setup({valid:false,query:'?service=proofreading'});t.submit();assert.ok(t.nodes['enquiry-review'].hidden);assert.equal(t.nodes['enquiry-whatsapp'].href,'');});
 test('past deadlines fail validation',()=>{const t=setup({query:'?service=proofreading'});t.fields.deadline.value='2000-01-01';t.submit();assert.ok(t.fields.deadline.error);assert.ok(t.nodes['enquiry-review'].hidden);});
 test('Gujarati enquiries retain Gujarati labels',()=>{const t=setup({locale:'gu',query:'?service=proofreading'});t.fields.name.value='Researcher';t.submit();assert.match(t.nodes['enquiry-message'].textContent,/[\u0A80-\u0AFF]/);});
+for(const event of ['input','change','reset']){
+  test(event+' clears the prepared message and WhatsApp link',()=>{
+    const t=setup({query:'?service=proofreading'});
+    t.fields.message.value='original';
+    t.submit();
+    assert.ok(t.nodes['enquiry-whatsapp'].href);
+    t.handlers[event]();
+    assert.equal(t.nodes['enquiry-review'].hidden,true);
+    assert.equal(t.nodes['enquiry-message'].textContent,'');
+    assert.equal(t.nodes['enquiry-whatsapp'].href,'');
+    t.fields.message.value='updated';
+    t.submit();
+    const text=new URL(t.nodes['enquiry-whatsapp'].href).searchParams.get('text');
+    assert.match(text,/updated/);
+    assert.doesNotMatch(text,/original/);
+  });
+}
+for(const locale of ['en','gu']){
+  test(locale+' requires fresh consent and valid details after a review',()=>{
+    const t=setup({locale,query:'?service=proofreading'});
+    const review=t.nodes['enquiry-review'];
+    const link=t.nodes['enquiry-whatsapp'];
+    t.submit();
+    assert.equal(review.hidden,false);
+    t.fields.consent.checked=false;
+    t.handlers.change({target:t.fields.consent});
+    assert.equal(review.hidden,true);
+    assert.equal(link.href,'');
+    assert.equal(t.nodes['enquiry-message'].textContent,'');
+    t.submit();
+    assert.equal(link.href,'');
+    t.fields.consent.checked=true;
+    t.handlers.change({target:t.fields.consent});
+    assert.equal(link.href,'');
+    t.fields.service.value='';
+    t.submit();
+    assert.equal(link.href,'');
+    t.fields.service.value='thesis-formatting';
+    t.submit();
+    assert.match(new URL(link.href).searchParams.get('text'),/Thesis formatting/);
+  });
+}

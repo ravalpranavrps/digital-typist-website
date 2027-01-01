@@ -14,13 +14,13 @@ Prepared on `revamp/professional-v2-20261231`. This is a preview candidate, not 
 Use Node 20.9+ (Node 22 recommended).
 
 ```sh
-npm install
+npm ci
 npm test
 npm run build
 npm run dev
 ```
 
-`npm run build` runs the test suite before Next.js. Next remains at the existing repository's 16.2.10; React and React DOM are aligned to 19.2.4, a patched 19.2 release. A fresh dependency audit remains a release requirement. Generate and review the lockfile in a network-enabled environment; none has been fabricated.
+`npm run build` runs the test suite before Next.js. Use npm ci with package-lock.json and run npm audit before release.
 
 ## Dependency-free preview
 ```sh

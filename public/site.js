@@ -11,8 +11,20 @@
   const language=form.elements.namedItem('language');
   if(form.dataset.locale==='en')language.value='en';
   deadline.addEventListener('input',()=>deadline.setCustomValidity(''));
+  const review=document.getElementById('enquiry-review');
+  const message=document.getElementById('enquiry-message');
+  const whatsapp=document.getElementById('enquiry-whatsapp');
+  function clearReview(){
+    review.hidden=true;
+    message.textContent='';
+    whatsapp.removeAttribute('href');
+  }
+  form.addEventListener('input',clearReview);
+  form.addEventListener('change',clearReview);
+  form.addEventListener('reset',clearReview);
   form.addEventListener('submit',event=>{
     event.preventDefault();
+    clearReview();
     deadline.setCustomValidity(deadline.value&&deadline.value<today?form.dataset.dateError:'');
     if(!form.reportValidity())return;
     const gu=form.dataset.locale==='gu';
@@ -26,9 +38,8 @@
     add(labels[4],deadline.value);
     add(labels[5],form.elements.namedItem('message').value.trim());
     const text=lines.join('\n');
-    document.getElementById('enquiry-message').textContent=text;
-    document.getElementById('enquiry-whatsapp').href=`https://wa.me/${form.dataset.phone}?text=${encodeURIComponent(text)}`;
-    const review=document.getElementById('enquiry-review');
+    message.textContent=text;
+    whatsapp.href=`https://wa.me/${form.dataset.phone}?text=${encodeURIComponent(text)}`;
     review.hidden=false;review.focus({preventScroll:true});
     review.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});
   });

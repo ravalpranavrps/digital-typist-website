@@ -1,8 +1,8 @@
 # Verification and release checklist
 
-The repository includes 53 automated tests: bilingual route content, internal links/fragments, landmarks, unique IDs, field labels, escaping, contact preservation, redirects, preview/draft safeguards and a simulated-DOM enquiry flow.
+The repository includes 58 automated tests: bilingual route content, internal links/fragments, landmarks, unique IDs, field labels, escaping, contact preservation, redirects, preview/draft safeguards and a simulated-DOM enquiry flow.
 
-The enquiry tests cover safe no-form handling, enabling after event-handler installation, known/unknown service prefill, URL encoding and textContent, invalid input, past dates and Gujarati labels. Simulated DOM tests are not real-browser tests.
+The enquiry tests cover safe no-form handling, enabling after event-handler installation, known/unknown service prefill, URL encoding and textContent, invalid input, past dates Gujarati labels and clearing stale previews on input, change and reset. Simulated DOM tests are not real-browser tests.
 
 `npm run build` runs all tests before Next compilation. Check the actual commit's hosting build status; test results from an earlier snapshot are not proof of this snapshot. `npm run preview:build` generates the same renderer's 36 content pages without installing dependencies.
 
