@@ -5,7 +5,7 @@ import {business} from '../src/content.mjs';
 import {paths,locales,href,pageInfo,renderSite,escapeHTML as e} from '../src/site.mjs';
 const root=fileURLToPath(new URL('..',import.meta.url)),out=join(root,'preview-site');
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
-for(const asset of ['site.css','site.js','favicon.svg'])await copyFile(join(root,'public',asset),join(out,asset));
+for(const asset of ['site.css','site.js','favicon.svg','digital-typist.svg'])await copyFile(join(root,'public',asset),join(out,asset));
 for(const lang of locales)for(const path of paths){
   const info=pageInfo(lang,path),directory=join(out,lang,...path.split('/').filter(Boolean));
   await mkdir(directory,{recursive:true});

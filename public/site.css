@@ -69,3 +69,27 @@
   .hero .eyebrow { letter-spacing:.045em; }
   .scope-card .button { width:100%; }
 }
+
+/* Original artwork proposal. Keep the complete wordmark on a light surface. */
+.brand img, .footer-brand img, .about-logo img {
+  display:block;
+  width:100%;
+  height:auto;
+}
+.brand { width:176px; }
+.footer-brand { display:inline-block; width:165px; vertical-align:top; }
+.about-logo {
+  display:grid;
+  place-items:center;
+  padding:clamp(24px,3vw,44px);
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  width:min(100%,440px);
+  margin-inline:auto;
+}
+.document-top img { flex:none; }
+@media (max-width:780px) {
+  .brand { width:clamp(132px, calc(100vw - 195px), 165px); }
+  .footer-brand { width:165px; }
+}

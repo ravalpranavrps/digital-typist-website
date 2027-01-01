@@ -45,6 +45,6 @@ Leave SITE_PUBLICATION unset or set to preview. Indexing requires explicit SITE_
 Never change CNAME/DNS, attach a production domain, promote a deployment, merge or enable auto-merge without separate approval. The public domain and main-branch content appear different; two historical Vercel project contexts exist. Confirm the actual production mapping rather than guessing.
 
 ## Launch gates
-Confirm the business copy, owner details, service scope and contacts. Approve the provisional typographic wordmark and replace or approve illustrative samples. Finalise operational privacy, retention, access, revisions, payment/cancellation/refund policies. Run a clean dependency installation, audit, full build and real-browser desktop/mobile/keyboard/form checks. Confirm redirects, 404s, both languages and noindex on an isolated preview. Record rollback and obtain explicit owner approval.
+Confirm the business copy, owner details, service scope and contacts. Review the original LOGO.PNG.pdf artwork in public/digital-typist.svg and approve the proposed cursor favicon and replace or approve illustrative samples. Finalise operational privacy, retention, access, revisions, payment/cancellation/refund policies. Run a clean dependency installation, audit, full build and real-browser desktop/mobile/keyboard/form checks. Confirm redirects, 404s, both languages and noindex on an isolated preview. Record rollback and obtain explicit owner approval.
 
 See TESTING.md, AGENTS.md and CODEX_TASK.md.
