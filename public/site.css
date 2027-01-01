@@ -93,3 +93,48 @@
   .brand { width:clamp(132px, calc(100vw - 195px), 165px); }
   .footer-brand { width:165px; }
 }
+
+/* Preserve visible focus and reflow when the viewport shrinks under zoom. */
+.skip-link:focus-visible { outline-color:#fff; outline-offset:-5px; }
+:where(a,button,input,select,textarea,summary,[tabindex]) { scroll-margin-block:1rem; }
+.field-error { color:#922e21; font-size:1rem; font-weight:600; }
+.checkbox-label:has(:invalid) + .field-error:not([hidden]) { display:block; margin-bottom:1rem; }
+.field [aria-invalid=true] { border:2px solid #922e21; }
+.required-note { font-size:.9375rem; }
+.checkbox-label input { width:24px; height:24px; margin-top:2px; }
+.service-card h3 a { display:block; min-height:24px; }
+.mobile-nav summary { min-width:44px; justify-content:center; }
+.mobile-nav nav { max-height:calc(100dvh - 105px); overflow-y:auto; }
+.contact-details dd a,.policy a { display:inline-block; min-height:24px; overflow-wrap:anywhere; max-width:100%; }
+main, footer { overflow-wrap:anywhere; }
+@media(max-height:500px), (max-width:350px) {
+  .site-header { position:relative; }
+  html { scroll-padding-top:0; }
+  .mobile-nav nav { max-height:65vh; }
+}
+@media(max-width:350px) {
+  .container { padding-inline:14px; }
+  .header-inner { gap:6px; }
+  .enquiry-card,.cta-panel { padding-inline:15px; }
+  .form-grid,.contact-grid { grid-template-columns:minmax(0,1fr); }
+  .button { max-width:100%; }
+}
+
+/* Content magnifiers can reduce the available space without changing the viewport. */
+@media (min-width:781px) {
+  body { container-type:inline-size; }
+  @container (max-width:48rem) {
+    .header-inner,.desktop-nav,.header-actions,.footer-top,.footer-bottom,.cta-panel,.language-inner { flex-wrap:wrap; }
+    .header-inner { padding-block:12px; }
+    .site-header { position:relative; }
+    .desktop-nav { gap:8px 16px; }
+    .header-contact { display:none; }
+    .desktop-nav a[href$="/contact"] { display:block; }
+    .hero-grid,.contact-grid,.form-grid,.quality-grid,.service-detail,.about-grid,
+    .faq-grid,.sample-grid,.section-heading,.service-grid,.steps { grid-template-columns:minmax(0,1fr); gap:24px; }
+    .button,.cta-panel .button { max-width:100%; }
+    .container { padding-inline:16px; }
+    .cta-panel,.enquiry-card { padding:18px; }
+    .document-scene { display:none; }
+  }
+}

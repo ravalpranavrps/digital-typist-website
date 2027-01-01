@@ -30,9 +30,50 @@
     message.textContent='';
     whatsapp.removeAttribute('href');
   }
-  form.addEventListener('input',clearReview);
+  const errors=form.dataset.locale==='gu'?{
+    service:'કૃપા કરીને સેવા પસંદ કરો.',
+    language:'દસ્તાવેજની ભાષા પસંદ કરો.',
+    length:'૧થી ૧,૦૦,૦૦૦ વચ્ચેની પૂર્ણ સંખ્યા લખો.',
+    deadline:'આજની અથવા પછીની માન્ય તારીખ પસંદ કરો.',
+    consent:'સંદેશ તૈયાર કરવા માટે સંમતિ આપો.'
+  }:{
+    service:'Choose a service.',
+    language:'Choose the document language.',
+    length:'Enter a whole number from 1 to 100,000.',
+    deadline:'Choose a valid date today or later.',
+    consent:'Confirm your consent to prepare the message.'
+  };
+  function showError(field,invalid){
+    const hint=document.getElementById(field.id+'-error');
+    if(!hint)return;
+    hint.hidden=!invalid;
+    hint.textContent=invalid?errors[field.id]:'';
+    if(invalid)field.setAttribute('aria-invalid','true');
+    else field.removeAttribute('aria-invalid');
+  }
+  form.addEventListener('invalid',event=>{
+    clearReview();
+    const field=event.target;
+    if(!errors[field.id])return;
+    // Keep the localized explanation visible instead of covering it with a native bubble.
+    event.preventDefault();
+    showError(field,true);
+    if(field===form.querySelector(':invalid:not(fieldset)')){
+      field.focus({preventScroll:true});
+      field.scrollIntoView({block:'center',behavior:'instant'});
+    }
+  },true);
+  form.addEventListener('input',event=>{
+    clearReview();
+    const field=event?.target;
+    if(field?.hasAttribute('aria-invalid'))showError(field,!field.validity.valid);
+  });
   form.addEventListener('change',clearReview);
-  form.addEventListener('reset',clearReview);
+  form.addEventListener('reset',()=>{
+    clearReview();
+    for(const field of form.querySelectorAll?.('[aria-invalid]') || [])showError(field,false);
+    deadline.setCustomValidity('');
+  });
   form.addEventListener('submit',event=>{
     event.preventDefault();
     clearReview();

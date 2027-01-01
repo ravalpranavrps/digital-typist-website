@@ -35,7 +35,8 @@ Open the HTTP address printed by the server, not index.html as a local file. The
 `src/site.mjs`: server-rendered templates and route inventory.
 `public/site.css`: responsive styling; no external font files.
 `public/site.js`: local-only enquiry preparation.
-`src/app/[lang]/`: locale routes and document roots.
+`src/app/[lang]/`: static HTML route handler.
+`src/document.mjs`: shared HTML document, metadata, JSON-LD and localised social cards.
 
 Only authored and escaped source content belongs in the HTML renderer. Never interpolate uploads, queries or customer data into it. Enquiry text uses textContent and URL encoding.
 

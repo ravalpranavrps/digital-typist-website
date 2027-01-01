@@ -1,6 +1,6 @@
 # Verification and release checklist
 
-The repository includes 75 automated tests: logo assets and accessible links, bilingual service details and enquiry links, bilingual route content, internal links/fragments, landmarks, unique IDs, field labels, escaping, contact preservation, redirects, preview/draft safeguards and a simulated-DOM enquiry flow.
+The repository includes 86 automated tests: SEO, publication controls, social metadata, logo assets and accessible links, bilingual service details and enquiry links, bilingual route content, internal links/fragments, landmarks, unique IDs, field labels, escaping, contact preservation, redirects, preview/draft safeguards and a simulated-DOM enquiry flow.
 
 The enquiry tests cover safe no-form handling, enabling after event-handler installation, known/unknown service prefill, URL encoding and textContent, invalid input, past dates Gujarati labels and clearing stale previews on input, change and reset. Simulated DOM tests are not real-browser tests.
 
