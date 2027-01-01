@@ -1,3 +1,4 @@
+import { details } from './service-details.mjs';
 import { business, services, copy } from './content.mjs';
 export const locales = ['en','gu'];
 export const pages = ['', 'services','samples','process','about','contact','faq','privacy','terms','integrity'];
@@ -16,7 +17,7 @@ export function pageInfo(lang,path='') {
 function header(lang,path,preview) {
   const c=copy[lang],navPaths=['','services','samples','process','about','contact'];
   const links=navPaths.map((p,i)=>`<a href="${href(lang,p)}"${path===p||(p==='services'&&path.startsWith('services/'))?' aria-current="page"':''}>${e(c.nav[i])}</a>`).join('');
-  return `<a class="skip-link" href="#main">${e(c.skip)}</a>${preview?`<div class="preview-strip">${e(c.preview)}</div>`:''}<header class="site-header"><div class="container header-inner"><a class="brand" href="${href(lang)}" aria-label="Digital Typist"><span class="brand-mark" aria-hidden="true">dt<span>.</span></span><span><strong>Digital Typist</strong><small>${e(c.tagline)}</small></span></a><nav class="desktop-nav" aria-label="${e(c.menu)}">${links}</nav><div class="header-actions"><a class="language-switch" href="${href(lang==='en'?'gu':'en',path)}" lang="${lang==='en'?'gu':'en'}" hreflang="${lang==='en'?'gu':'en'}">${e(c.langSwitch)}</a><a class="header-contact" href="${href(lang,'contact')}">${e(c.nav[5])}${arrow}</a></div><details class="mobile-nav"><summary>${e(c.menu)}<span aria-hidden="true">&#9776;</span></summary><nav aria-label="${e(c.menu)}">${links}</nav></details></div></header>`;
+  return `<a class="skip-link" href="#main">${e(c.skip)}</a>${preview?`<div class="preview-strip">${e(c.preview)}</div>`:''}<header class="site-header"><div class="container header-inner"><a class="brand" href="${href(lang)}" aria-label="Digital Typist"><span class="brand-mark" aria-hidden="true">dt<span>.</span></span><span><strong>Digital Typist</strong><small>${e(c.tagline)}</small></span></a><nav class="desktop-nav" aria-label="${e(c.menu)}">${links}</nav><div class="header-actions"><a class="language-switch" href="${href(lang==='en'?'gu':'en',path)}" lang="${lang==='en'?'gu':'en'}" hreflang="${lang==='en'?'gu':'en'}">${e(c.langSwitch)}</a><a class="header-contact" href="${href(lang,'contact')}"${path==='contact'?' aria-current="page"':''}>${e(c.nav[5])}${arrow}</a></div><details class="mobile-nav"><summary>${e(c.menu)}<span aria-hidden="true">&#9776;</span></summary><nav aria-label="${e(c.menu)}">${links}</nav></details></div></header>`;
 }
 function footer(lang) {
   const c=copy[lang],pp=['privacy','terms','integrity','faq'];
@@ -52,7 +53,23 @@ function contact(lang) {
   return `<section class="section"><div class="container contact-grid"><div class="enquiry-card"><form id="enquiry-form" data-locale="${lang}" data-phone="${business.phone.replace('+','')}" data-date-error="${e(f.dateError)}" action="#enquiry-review" method="get"><fieldset disabled><legend class="visually-hidden">${e(c.pageTitles.contact)}</legend><div class="form-grid"><div class="field full"><label for="name">${e(f.name)}</label><input id="name" name="name" autocomplete="name" maxlength="80"></div><div class="field"><label for="service">${e(f.service)}</label><select id="service" name="service" required><option value="">${e(f.select)}</option>${services.map(s=>`<option value="${s.slug}">${e(s[lang][0])}</option>`).join('')}</select></div><div class="field"><label for="language">${e(f.language)}</label><select id="language" name="language" required>${ln.map((l,i)=>`<option value="${['gu','hi','en','sa'][i]}">${e(l)}</option>`).join('')}</select></div><div class="field"><label for="length">${e(f.length)}</label><input id="length" name="length" type="number" min="1" max="100000" step="1" inputmode="numeric"></div><div class="field"><label for="deadline">${e(f.deadline)}</label><input id="deadline" name="deadline" type="date"></div><div class="field full"><label for="message">${e(f.message)}</label><textarea id="message" name="message" rows="4" maxlength="1000" aria-describedby="message-hint"></textarea><small id="message-hint">${e(f.messageHint)}</small></div></div><label class="checkbox-label"><input type="checkbox" id="consent" required><span>${e(f.consent)}</span></label><button class="button" type="submit">${e(f.prepare)}${arrow}</button><p class="form-notice">${e(f.notice)}</p></fieldset></form><noscript><p>${e(f.fallback)}</p><a class="button" href="${wa}">${e(c.whatsapp)}</a></noscript><section id="enquiry-review" class="enquiry-review" tabindex="-1" hidden><h2>${e(f.review)}</h2><p>${e(f.reviewText)}</p><pre id="enquiry-message"></pre><a class="button" id="enquiry-whatsapp" href="${wa}" target="_blank" rel="noopener noreferrer">${e(f.open)}${arrow}</a></section></div><aside class="contact-details"><p class="eyebrow">${e(c.contactDirect)}</p><h2>Digital Typist</h2><dl><dt>${e(c.primary)}</dt><dd><a href="tel:${business.phone}">${business.phoneDisplay}</a></dd><dt>${e(c.secondary)}</dt><dd><a href="tel:${business.secondaryPhone}">${business.secondaryDisplay}</a></dd><dt>${e(c.email)}</dt><dd><a href="mailto:${business.email}">${business.email}</a></dd></dl><p>${e(c.contactPrivacy)}</p><a class="text-link" href="${href(lang,'privacy')}">${e(c.footerLinks[0])}${arrow}</a></aside></div></section>`;
 }
 function servicePage(lang,s) {
-  const c=copy[lang];return `<section class="section"><div class="container service-detail"><div><a class="text-link" href="${href(lang,'services')}">&#8592; ${e(c.backServices)}</a><h2>${e(c.included)}</h2><ul class="check-list">${s[lang].slice(2).map(t=>`<li>${e(t)}</li>`).join('')}</ul><h2>${e(c.provide)}</h2><p>${e(c.provideText)}</p><h2>${e(c.delivery)}</h2><p>${e(c.deliveryText)}</p></div><aside class="scope-card"><span class="eyebrow">${s.code} / DIGITAL TYPIST</span><h2>${e(c.exclusions)}</h2><p>${e(c.exclusionsText)}</p>${button(`${href(lang,'contact')}?service=${s.slug}`,c.serviceCTA)}</aside></div></section>`;
+  const c=copy[lang], info=details[s.slug];
+  const section=key=>`<h2>${e(c[key])}</h2><p>${e(info[key][lang])}</p>`;
+  return `<section class="section"><div class="container service-detail">
+    <div>
+      <a class="text-link" href="${href(lang,'services')}">&#8592; ${e(c.backServices)}</a>
+      <h2>${e(c.included)}</h2>
+      <ul class="check-list">${s[lang].slice(2).map(t=>`<li>${e(t)}</li>`).join('')}</ul>
+      ${section('provide')}
+      ${section('delivery')}
+    </div>
+    <aside class="scope-card">
+      <span class="eyebrow">${s.code} / DIGITAL TYPIST</span>
+      ${section('cost')}
+      ${section('limits')}
+      ${button(`${href(lang,'contact')}?service=${s.slug}`,c.serviceCTA)}
+    </aside>
+  </div></section>`;
 }
 function innerPage(lang,path) {
   const c=copy[lang],info=pageInfo(lang,path);
