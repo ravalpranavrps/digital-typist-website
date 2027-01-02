@@ -1,0 +1,9 @@
+node_modules/
+.next/
+preview-site/
+.vercel/
+.env*
+!.env.example
+*.log
+.DS_Store
+test-results/
