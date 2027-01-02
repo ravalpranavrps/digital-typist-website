@@ -1,4 +1,4 @@
-import {business} from './content.mjs';
+import {business,documentLanguages} from './content.mjs';
 import {escapeHTML as e, href, pageInfo, renderSite} from './site.mjs';
 
 // Search phrases are used in titles and visible copy, not a meta-keywords list.
@@ -27,7 +27,7 @@ export function metadata(lang,path){
   const heading=titles[info.service?.slug ?? path]?.[gu?1:0] ?? info.title.replace(/\.$/,'');
   const title=path==='about'?heading:heading+' | '+name;
   const url=origin+href(lang,path);
-  const org={'@type':'Organization','@id':origin+'/#organization',name,url:origin+'/',email,telephone:phone,logo:origin+'/digital-typist.svg'};
+  const org={'@type':'Organization','@id':origin+'/#organization',name,knowsLanguage:documentLanguages.map(([,label])=>label),url:origin+'/',email,telephone:phone,logo:origin+'/digital-typist.svg'};
   const graph=[org];
   if(info.service) graph.push({
     '@type':'Service','@id':url+'#service',url,name:info.title,serviceType:info.title,
@@ -56,6 +56,8 @@ export function renderDocument(lang,path,{indexable=false}={}){
 <title>${e(title)}</title><meta name="description" content="${e(description)}">
 <link rel="canonical" href="${e(url)}">
 ${['en','gu','x-default'].map(code=>`<link rel="alternate" hreflang="${code}" href="${business.origin}${href(code==='gu'?'gu':'en',path)}">`).join('\n')}
+${lang==='gu'?'<link rel="preload" as="font" href="/fonts/rasa-wght.woff2" type="font/woff2" crossorigin><link rel="preload" as="font" href="/fonts/hind-400.woff2" type="font/woff2" crossorigin>':''}
+<script defer src="/motion.js"></script>
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/site.css">
 ${tags(og,'property','og')}
 ${tags(twitter,'name','twitter')}

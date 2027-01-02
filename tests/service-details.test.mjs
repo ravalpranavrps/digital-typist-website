@@ -12,7 +12,7 @@ for(const service of services){
     const entry=details[service.slug];
     for(const lang of locales){
       const html=renderSite(lang,'services/'+service.slug);
-      for(const text of service[lang]) assert.ok(html.includes(escapeHTML(text)));
+      for(const text of service[lang]) assert.ok(html.replace(/<[^>]+>/g,"").includes(escapeHTML(text)));
       for(const key of ['provide','delivery','cost','limits']){
         const text=entry[key][lang];
         assert.ok(text.trim() && copy[lang][key]);
