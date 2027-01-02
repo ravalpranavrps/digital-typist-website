@@ -46,3 +46,40 @@ test('localized 404 pages offer the matching home link and remain noindex',()=>{
     assert.ok(html.includes('noindex,nofollow'));
   }
 });
+
+for (const lang of locales) {
+  const c = copy[lang];
+  const gu = lang === 'gu';
+  const terms = renderSite(lang, 'terms');
+  const privacy = renderSite(lang, 'privacy');
+  const integrity = renderSite(lang, 'integrity');
+  test(lang + ' terms and FAQ agree on payment, corrections and cancellation', () => {
+    const faq = renderSite(lang, 'faq');
+    for (const rule of gu
+      ? ['નિશ્ચિત ટકાવારી ફરજિયાત નથી', 'અંતિમ ડિલિવરીની તારીખથી ૧૫ દિવસમાં', 'નિઃશુલ્ક', '૧૫ દિવસ પછી', 'એડવાન્સની સંપૂર્ણ રકમ', 'થયેલા કામનો ખર્ચ બાદ']
+      : ['No fixed advance percentage', 'within 15 days of the final delivery date', 'free of charge', 'After 15 days', 'refund the full advance', 'deduct the cost of work already done']) {
+      assert.ok(terms.includes(rule) && faq.includes(rule), rule);
+    }
+    assert.ok(terms.includes(gu ? 'અધિકારો યથાવત્' : 'rights under applicable law'));
+    assert.ok(terms.includes('Google Drive'));
+  });
+  test(lang + ' privacy separates future analytics and protects documents', () => {
+    assert.ok(privacy.includes('mailto:' + business.email));
+    assert.ok(privacy.includes(gu ? 'સેવા સક્રિય નથી' : 'does not currently run analytics'));
+    assert.ok(privacy.includes(gu ? 'વેચતા નથી' : 'do not sell'));
+    assert.ok(privacy.includes(gu ? 'જૂની ફાઇલો' : 'older files'));
+    assert.doesNotMatch(JSON.stringify(c.privacy), /retention|how long|\d+ days|અવધિ|સાચવવાની સમય|કેટલો સમય/i);
+  });
+  test(lang + ' integrity keeps authorship and review with the customer', () => {
+    assert.ok(integrity.includes(gu ? 'લેખકત્વ છુપાવતા નથી' : 'do not conceal authorship'));
+    assert.ok(integrity.includes(gu ? 'અંતિમ શૈક્ષણિક સમીક્ષા' : 'final academic review'));
+    assert.doesNotMatch(JSON.stringify([c.integrity,c.faqItems]), /similarity|plagiarism|detection|સમાનતા|ડિટેક્શન|[0૦]%/i);
+  });
+  test(lang + ' every footer links to all three local policies', () => {
+    for (const path of paths) {
+      const footer = renderSite(lang,path).split('<footer')[1];
+      for (const policy of ['privacy','terms','integrity'])
+        assert.ok(footer.includes('href="' + href(lang,policy) + '"'), path + '/' + policy);
+    }
+  });
+}
